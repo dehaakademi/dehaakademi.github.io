@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEHA OYUN AKADEMİ</title>
+<meta name="description" content="DEHA OYUN AKADEMİ öğrenme dünyasını telefonuna kur.">
+<meta name="theme-color" content="#17204d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge-192.png">
+<link rel="apple-touch-icon" href="simge-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DEHA OYUN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#17204d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+#site{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#site iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.ekran{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:32px 24px;background:radial-gradient(circle at 50% 20%,#3d4fb0,#1b2658 55%,#121a40)}
+.ekran img{width:116px;height:116px;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{margin:6px 0 0;font-size:30px;letter-spacing:-.5px}
+p{margin:0;max-width:330px;line-height:1.5;color:#d3dbff}
+button{font:inherit;font-weight:700;border-radius:14px;padding:15px 20px;width:100%;max-width:330px;cursor:pointer}
+.ana{border:0;color:#fff;background:linear-gradient(135deg,#7152c8,#a169d4);margin-top:10px}
+.ikinci{border:1px solid rgba(255,255,255,.35);color:#fff;background:transparent}
+button:focus-visible{outline:3px solid #7ff0e4;outline-offset:2px}
+ol{margin:4px 0 0;padding:16px 18px 16px 38px;max-width:330px;width:100%;text-align:left;line-height:1.7;background:rgba(255,255,255,.1);border-radius:14px}
+.cizgi{width:150px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:12px}
+.cizgi:before{content:"";display:block;width:45%;height:100%;border-radius:9px;background:#5fe3dc;animation:kay 1.2s ease-in-out infinite alternate}
+@keyframes kay{to{transform:translateX(122%)}}
+@media (prefers-reduced-motion:reduce){.cizgi:before{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main id="site" hidden></main>
+
+<section class="ekran" id="kur" hidden>
+  <img src="simge-512.png" alt="">
+  <h1>DEHA OYUN AKADEMİ</h1>
+  <p>Telefonuna kur, simgesine dokunup hemen aç.</p>
+  <button class="ana" id="kurBtn" type="button">Uygulamayı kur</button>
+  <ol id="tarif" hidden></ol>
+  <button class="ikinci" id="acBtn" type="button">Kurmadan aç</button>
+</section>
+
+<section class="ekran" id="acilis" role="status" hidden>
+  <img src="simge-512.png" alt="">
+  <h1>DEHA OYUN AKADEMİ</h1>
+  <p id="acilisYazi">Hazırlanıyor…</p>
+  <div class="cizgi"></div>
+</section>
+
+<section class="ekran" id="yok" role="alert" hidden>
+  <img src="simge-512.png" alt="">
+  <h1>İnternet yok</h1>
+  <p>DEHA OYUN AKADEMİ için internet gerekiyor. Bağlantını kontrol edip tekrar dene.</p>
+  <button class="ana" id="tekrar" type="button">Tekrar dene</button>
+</section>
+
+<script>
+(() => {
+  const CANLI = 'https://script.google.com/macros/s/AKfycbw6nxG7CSaQXhxLserYBAPtMkVdrDjj0UIfEjmHaWlrVfrgj3zvByHoaTrhEkp5xWOJ/exec';
+  // Bilgisayardaki denemede canlı site yerine deneme kopyası açılır.
+  // Play Store paketi ?magaza=1 ile açılır; o sürümde abonelik düğmesi sunucudan gizli gelir.
+  let magaza = /[?&]magaza=1/.test(location.search) || document.referrer.startsWith('android-app://');
+  try { if (magaza) sessionStorage.setItem('magaza', '1'); else magaza = sessionStorage.getItem('magaza') === '1'; } catch (e) {}
+  const ADRES = (location.hostname === 'localhost' ? '/yeni' : CANLI) + (magaza ? '?kaynak=magaza' : '');
+  const $ = id => document.getElementById(id);
+  const kurulu = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let kurOnerisi = null, acildi = false;
+
+  function goster(id) { ['kur', 'acilis', 'yok'].forEach(x => { $(x).hidden = x !== id; }); }
+
+  function ac() {
+    if (!navigator.onLine) { goster('yok'); return; }
+    goster('acilis');
+    const f = document.createElement('iframe');
+    f.title = 'DEHA OYUN AKADEMİ';
+    f.allow = 'autoplay; fullscreen; clipboard-write; screen-wake-lock';
+    const yavas = setTimeout(() => { $('acilisYazi').textContent = 'İnternet yavaş, biraz daha bekle…'; }, 12000);
+    f.addEventListener('load', () => { clearTimeout(yavas); acildi = true; setTimeout(() => goster(''), 500); });
+    f.src = ADRES;
+    $('site').replaceChildren(f);
+    $('site').hidden = false;
+  }
+
+  function tarifGoster() {
+    const adim = iphone
+      ? ['Bu sayfayı Safari’de aç.', 'Paylaş düğmesine dokun (oklu kare).', '“Ana Ekrana Ekle”yi seç.', '“Ekle”ye dokun.']
+      : ['Bu sayfayı Chrome’da aç.', 'Sağ üstteki ⋮ menüsüne dokun.', '“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.'];
+    $('tarif').replaceChildren(...adim.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    $('tarif').hidden = false;
+  }
+
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurOnerisi = e; });
+  addEventListener('appinstalled', () => {
+    kurOnerisi = null;
+    document.querySelector('#kur p').textContent = 'Kuruldu! Ana ekranındaki DEHA simgesine dokun.';
+    $('kurBtn').hidden = true; $('tarif').hidden = true;
+  });
+  $('kurBtn').addEventListener('click', async () => {
+    if (!kurOnerisi) { tarifGoster(); return; }
+    const o = kurOnerisi; kurOnerisi = null;
+    o.prompt(); await o.userChoice;
+  });
+  $('acBtn').addEventListener('click', ac);
+  $('tekrar').addEventListener('click', ac);
+  // Açılmış sayfa bağlantı kopunca kapatılmaz; çocuğun yaptığı test kaybolmasın.
+  addEventListener('online', () => { if (!acildi && !$('yok').hidden) ac(); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (kurulu || magaza) ac(); else goster('kur');
+})();
+</script>
+</body>
+</html>
