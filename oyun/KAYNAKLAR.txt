@@ -1,0 +1,24 @@
+DEHA OYUN AKADEMİ - oyun dosyaları ve kaynakları
+
+Bu klasörde yalnız oyunların modelleri, resimleri ve sesleri durur. Site bu dosyaları adıyla çağırır;
+silinirse ya da adı değişirse ilgili oyun açılmaz.
+
+turbo-1.bin (Turbo Rota)
+  Araba: "Car Concept", Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/ (sadeleştirildi, renkleri ve plakası değiştirildi)
+  Binalar: Quaternius (CC0). Asfalt, lamba, bariyer ve ışık: Poly Haven (CC0).
+
+arc-1.bin (3 boyutlu sahneler)
+  Uzay mekiği: NASA. Göktaşları ve ışık: Poly Haven (CC0).
+  Jüpiter görseli: Solar System Scope, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/ (küçültüldü)
+
+balikci-1.bin (Balıkçı Kaptan)
+  İnsan modeli: Quaternius (CC0). Donanım, doku ve gökyüzü: Poly Haven (CC0). Sesler: gerçek kayıtlar (CC0).
+  Su yüzeyi dokusu: three.js (MIT).
+
+hosgeldin-1.json
+  Karşılama sesi yapay zekâ ile üretildi: VoxCPM2 (Apache-2.0).
+
+Çizim kütüphanesi: three.js (MIT).
+Diğer resimler DEHA OYUN AKADEMİ için hazırlandı.
